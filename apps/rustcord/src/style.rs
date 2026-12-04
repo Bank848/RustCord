@@ -840,6 +840,8 @@ pub fn install_fonts(ctx: &egui::Context) {
             ("noto-thai", "/usr/share/fonts/truetype/noto/NotoSansThai-Regular.ttf", false),
             ("noto-thai-arch", "/usr/share/fonts/noto/NotoSansThai-Regular.ttf", false),
             ("noto-thai-fedora", "/usr/share/fonts/google-noto/NotoSansThai-Regular.ttf", false),
+            // (Fedora installs the variable font by default.)
+            ("noto-thai-fedora-vf", "/usr/share/fonts/google-noto-vf/NotoSansThai[wght].ttf", false),
         ]
     } else if cfg!(target_os = "macos") {
         // Symbols, Chinese and Japanese (Hiragino Sans GB has kana too) and
