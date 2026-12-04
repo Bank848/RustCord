@@ -807,11 +807,6 @@ pub fn install_fonts(ctx: &egui::Context) {
             // made once it draws a glyph). Yu Gothic covers Japanese and most
             // Chinese characters; the fonts after Malgun (Korean) are asked,
             // in this order, for whatever the ones before them lack.
-            // Thai (Segoe UI has none): Leelawadee UI, which Chrome picks for
-            // Thai on Windows, so it looks like Discord's app. Tahoma covers
-            // older Windows installs without it.
-            ("leelawadee-ui", "C:\\Windows\\Fonts\\LeelawUI.ttf", false),
-            ("tahoma", "C:\\Windows\\Fonts\\tahoma.ttf", false),
             ("yu-gothic", "C:\\Windows\\Fonts\\YuGothR.ttc", false),
             ("malgun", "C:\\Windows\\Fonts\\malgun.ttf", false),
             // Yi (꒰ ꒱ ꒷) and ﹏.
@@ -828,6 +823,9 @@ pub fn install_fonts(ctx: &egui::Context) {
             ("himalaya", "C:\\Windows\\Fonts\\himalaya.ttf", false),
             ("tai-le", "C:\\Windows\\Fonts\\taile.ttf", false),
             ("mongolian-baiti", "C:\\Windows\\Fonts\\monbaiti.ttf", false),
+            // Thai (none of the above has it): Leelawadee UI, which Chrome
+            // picks for Thai on Windows.
+            ("leelawadee-ui", "C:\\Windows\\Fonts\\LeelawUI.ttf", false),
             // Windows 11's catch-all for the rest (𐙚 ᭡ ꪆ ᰔ ᯓ 𖹭); Windows 10 lacks it.
             ("sans-serif-collection", "C:\\Windows\\Fonts\\SansSerifCollection.ttf", false),
         ]
@@ -913,12 +911,10 @@ pub fn install_fonts(ctx: &egui::Context) {
             fonts.font_data.insert("segoe-ui-bold".into(), data);
             bold.insert(0, "segoe-ui-bold".into());
         }
-        // Thai bold: appended after gg sans, so only Thai letters come from these.
-        for (key, path) in [("leelawadee-ui-bold", "C:\\Windows\\Fonts\\LeelaUIb.ttf"), ("tahoma-bold", "C:\\Windows\\Fonts\\tahomabd.ttf")] {
-            if let Some(data) = font_file(path) {
-                fonts.font_data.insert(key.into(), data);
-                bold.push(key.into());
-            }
+        // Thai in bold; otherwise the regular Leelawadee UI is found first.
+        if let Some(data) = font_file("C:\\Windows\\Fonts\\LeelaUIb.ttf") {
+            fonts.font_data.insert("leelawadee-ui-bold".into(), data.only(thai));
+            bold.insert(0, "leelawadee-ui-bold".into());
         }
         if let Some(data) = font_file("C:\\Windows\\Fonts\\arialbd.ttf") {
             fonts.font_data.insert("arial-rtl-bold".into(), data.only(hebrew_or_arabic));
@@ -1004,6 +1000,11 @@ pub fn install_fonts(ctx: &egui::Context) {
 /// Arial, for Hebrew and Arabic only (see `install_fonts`).
 #[cfg(windows)]
 const ARIAL_RTL: &str = "arial-rtl";
+
+/// Thai letters, vowels, tone marks and digits.
+fn thai(c: char) -> bool {
+    matches!(c as u32, 0x0E00..=0x0E7F)
+}
 
 /// Hebrew and Arabic letters, marks, digits and presentation forms.
 fn hebrew_or_arabic(c: char) -> bool {
