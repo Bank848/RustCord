@@ -807,6 +807,11 @@ pub fn install_fonts(ctx: &egui::Context) {
             // made once it draws a glyph). Yu Gothic covers Japanese and most
             // Chinese characters; the fonts after Malgun (Korean) are asked,
             // in this order, for whatever the ones before them lack.
+            // Thai (Segoe UI has none): Leelawadee UI, which Chrome picks for
+            // Thai on Windows, so it looks like Discord's app. Tahoma covers
+            // older Windows installs without it.
+            ("leelawadee-ui", "C:\\Windows\\Fonts\\LeelawUI.ttf", false),
+            ("tahoma", "C:\\Windows\\Fonts\\tahoma.ttf", false),
             ("yu-gothic", "C:\\Windows\\Fonts\\YuGothR.ttc", false),
             ("malgun", "C:\\Windows\\Fonts\\malgun.ttf", false),
             // Yi (꒰ ꒱ ꒷) and ﹏.
@@ -907,6 +912,13 @@ pub fn install_fonts(ctx: &egui::Context) {
         if let Some(data) = font_file("C:\\Windows\\Fonts\\segoeuib.ttf") {
             fonts.font_data.insert("segoe-ui-bold".into(), data);
             bold.insert(0, "segoe-ui-bold".into());
+        }
+        // Thai bold: appended after gg sans, so only Thai letters come from these.
+        for (key, path) in [("leelawadee-ui-bold", "C:\\Windows\\Fonts\\LeelaUIb.ttf"), ("tahoma-bold", "C:\\Windows\\Fonts\\tahomabd.ttf")] {
+            if let Some(data) = font_file(path) {
+                fonts.font_data.insert(key.into(), data);
+                bold.push(key.into());
+            }
         }
         if let Some(data) = font_file("C:\\Windows\\Fonts\\arialbd.ttf") {
             fonts.font_data.insert("arial-rtl-bold".into(), data.only(hebrew_or_arabic));
